@@ -12,7 +12,7 @@ result = requests.get(
 )
 result.raise_for_status()
 
-with open("live_fixtures.json", "w", encoding="utf-8") as f:
+with open("scratch/live_fixtures.json", "w", encoding="utf-8") as f:
     json.dump(result.json(), f, indent=2, ensure_ascii=False)
 
 print("Saved", len(result.json()["response"]), "matches")
