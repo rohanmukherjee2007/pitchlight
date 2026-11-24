@@ -1,0 +1,10 @@
+# Secrets
+.env
+
+# Python environment and junk
+.venv/
+__pycache__/
+*.pyc
+
+# Throwaway experiments and downloaded data
+scratch/
