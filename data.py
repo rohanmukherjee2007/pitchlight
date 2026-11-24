@@ -1,3 +1,5 @@
+import json
+
 import requests
 
 from init import API_KEY
@@ -9,5 +11,5 @@ result = requests.get(
     "https://v3.football.api-sports.io/fixtures", headers=headers, params=params
 )
 
-print(result.json())
-print(result.status_code)
+with open("data/live_fixtures.json", "w") as file:
+    json.dump(result.json(), file, indent=2)
