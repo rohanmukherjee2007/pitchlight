@@ -12,4 +12,4 @@ result = requests.get(
 )
 
 with open("data/live_fixtures.json", "w") as file:
-    json.dump(result.json(), file, indent=2)
+    json.dump(result.json(), file, ensure_ascii=False, indent=2)
