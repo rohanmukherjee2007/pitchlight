@@ -14,13 +14,15 @@ with open("data/fixture.json", "r") as file:
 response = fetch.fetch_statistics(FIXTURE).json()["response"]
 team_index = 0 if response[0]["team"]["name"] == TEAM else 1
 
+# Every iteration henceforth in the loop
 for i in range(5):
+    # --- Calling the API for the data ---
     response = fetch.fetch_statistics(FIXTURE).json()["response"]
-    # Checking both possible positions of the possession statistic
-    try:
-        team_possession = int(response[team_index]["statistics"][-1]["value"][:2])
-    except ValueError:
-        team_possession = int(response[team_index]["statistics"][-2]["value"][:2])
+    # Fetching the index for the possession in the statistics list
+    statistics = response[team_index]["statistics"]
+    possession_index = fetch.possession_index(statistics)
+    # Convering the raw possession into a useable possession integer
+    team_possession = int(statistics[possession_index]["value"][:2])
     # Rival possession will be always be 100 - team_possession
     rival_possession = 100 - team_possession
     print(f"Team Possession: {team_possession} \nRival Possession: {rival_possession}")

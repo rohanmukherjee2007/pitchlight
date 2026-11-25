@@ -14,7 +14,7 @@ def fetch_fixtures():
     )
 
 
-def fetch_statistics(fixture_id):
+def fetch_statistics(fixture_id: int):
     """Returns statistics for a specific fixture"""
     params = {"fixture": fixture_id}
     return requests.get(
@@ -22,3 +22,10 @@ def fetch_statistics(fixture_id):
         headers=headers,
         params=params,
     )
+
+
+def possession_index(statistics):
+    for index, stat in enumerate(statistics):
+        if stat["type"] == "Ball Possession":
+            return index
+    return -1
