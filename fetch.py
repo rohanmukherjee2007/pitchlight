@@ -6,6 +6,7 @@ headers = {"x-apisports-key": API_KEY}
 
 
 def fetch_fixtures():
+    """Returns all on-going fixtures"""
     return requests.get(
         "https://v3.football.api-sports.io/fixtures",
         headers=headers,
@@ -14,6 +15,7 @@ def fetch_fixtures():
 
 
 def fetch_statistics(fixture_id):
+    """Returns statistics for a specific fixture"""
     params = {"fixture": fixture_id}
     return requests.get(
         "https://v3.football.api-sports.io/fixtures/statistics",
