@@ -22,7 +22,7 @@ for i in range(5):
     statistics = response[team_index]["statistics"]
     possession_index = fetch.possession_index(statistics)
     # Convering the raw possession into a useable possession integer
-    team_possession = int(statistics[possession_index]["value"][:2])
+    team_possession = int(statistics[possession_index]["value"][:-1])
     # Rival possession will be always be 100 - team_possession
     rival_possession = 100 - team_possession
     print(f"Team Possession: {team_possession} \nRival Possession: {rival_possession}")
