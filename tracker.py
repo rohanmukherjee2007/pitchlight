@@ -31,6 +31,7 @@ for i in range(5):
         statistics = response[team_index]["statistics"]
         possession_index = fetch.possession_index(statistics)
     except error.StatisticError as e:
+        # If the statistic hasn't been generated yet then wait for 60 seconds and try again
         print(e)
         time.sleep(60)
         continue
