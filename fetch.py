@@ -1,5 +1,6 @@
 import requests
 
+import error
 from init import API_KEY
 
 headers = {"x-apisports-key": API_KEY}
@@ -26,6 +27,6 @@ def fetch_statistics(fixture_id: int):
 
 def possession_index(statistics):
     for index, stat in enumerate(statistics):
-        if stat["type"] == "Ball Possession":
+        if stat["type"] == "Ball Possession" and stat["value"] is not None:
             return index
-    return -1
+    raise error.StatisticError("Possession has not yet been generated")
