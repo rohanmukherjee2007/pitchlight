@@ -26,6 +26,7 @@ def fetch_statistics(fixture_id: int):
 
 
 def possession_index(statistics):
+    """Returns the index for the possession statistic within the statistics array"""
     for index, stat in enumerate(statistics):
         if stat["type"] == "Ball Possession" and stat["value"] is not None:
             return index
