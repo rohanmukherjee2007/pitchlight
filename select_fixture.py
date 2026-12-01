@@ -2,9 +2,9 @@ import json
 
 import fetch
 
-TEMP_TEAM = "Melbourne City"
+TEMP_TEAM = "Inter"
 
-response = fetch.fetch_fixtures().json()["response"]
+response = fetch.fetch_fixtures()
 for fixture in response:
     if TEMP_TEAM in (
         fixture["teams"]["home"]["name"],

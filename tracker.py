@@ -3,6 +3,7 @@ import time
 
 import error
 import fetch
+import parse
 
 # Fetching the name of the required team and the ID for the match (fixture)
 with open("data/fixture.json", "r") as file:
@@ -12,24 +13,24 @@ with open("data/fixture.json", "r") as file:
 
 # First iteration outside the loop to get the index of the team
 # --- Calling the API for the data ---
-response = fetch.fetch_statistics(FIXTURE).json()["response"]
+response = fetch.fetch_statistics(FIXTURE)
 while len(response) == 0:
     print("Statistic endpoint is currently empty. Waiting for 120 seconds")
     time.sleep(120)
     print("Calling the endpoint again")
-    response = fetch.fetch_statistics(FIXTURE).json()["response"]
+    response = fetch.fetch_statistics(FIXTURE)
 
 team_index = 0 if response[0]["team"]["name"] == TEAM else 1
 
 # Every iteration henceforth in the loop
 for i in range(5):
     # --- Calling the API for the data ---
-    response = fetch.fetch_statistics(FIXTURE).json()["response"]
+    response = fetch.fetch_statistics(FIXTURE)
 
     # Fetching the index for the possession in the statistics list
     try:
         statistics = response[team_index]["statistics"]
-        possession_index = fetch.possession_index(statistics)
+        possession_index = parse.possession_index(statistics)
     except error.StatisticError as e:
         # If the statistic hasn't been generated yet then wait for 60 seconds and try again
         print(e)
