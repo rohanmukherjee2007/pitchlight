@@ -10,6 +10,15 @@ def possession_index(statistics: list[dict]) -> int:
     raise error.StatisticError("Possession has not yet been generated")
 
 
+def find_fixture(response: list[dict], fixture_id: int) -> dict:
+    """Returns the fixture matching fixture_id from a fixture response"""
+
+    for fixture in response:
+        if fixture["fixture"]["id"] == fixture_id:
+            return fixture
+    raise error.FixtureError("Fixture not found")
+
+
 def goal_difference(
     old_fixture_response: list[dict],
     new_fixture_response: list[dict],
@@ -18,44 +27,26 @@ def goal_difference(
 ) -> tuple[int, int]:
     """Returns a pair of integer to indicate difference between previous and new response"""
 
-    # Figuring out which team is "away" and which team is "home" and also raising an error
-    # if the fixture is not being played
-    old_fixture_found = False
-    new_fixture_found = False
-    for index, fixture in enumerate(old_fixture_response):
-        if fixture["fixture"]["id"] == fixture_id:
-            old_fixture_index = index
-            if fixture["teams"]["home"]["name"] == team_name:
-                to_track_friendly = "home"
-                to_track_rival = "away"
-            else:
-                to_track_friendly = "away"
-                to_track_rival = "home"
-            old_fixture_found = True
-            break
-    if not old_fixture_found:
-        raise error.FixtureError("Old fixture not found")
+    # Finding the fixture in both responses (raises FixtureError if it isn't there)
+    old_fixture = find_fixture(old_fixture_response, fixture_id)
+    new_fixture = find_fixture(new_fixture_response, fixture_id)
 
-    for index, fixture in enumerate(new_fixture_response):
-        if fixture["fixture"]["id"] == fixture_id:
-            new_fixture_index = index
-            new_fixture_found = True
-            break
-    if not new_fixture_found:
-        raise error.FixtureError("New fixture not found")
+    # Figuring out which team is "away" and which team is "home"
+    if old_fixture["teams"]["home"]["name"] == team_name:
+        to_track_friendly = "home"
+        to_track_rival = "away"
+    else:
+        to_track_friendly = "away"
+        to_track_rival = "home"
 
     # Finding the goal difference for the friendly team and the rival team and returning it
     # in the form of a tuple
-    old_goal_friendly = old_fixture_response[old_fixture_index]["goals"][
-        to_track_friendly
-    ]
-    new_goal_friendly = new_fixture_response[new_fixture_index]["goals"][
-        to_track_friendly
-    ]
+    old_goal_friendly = old_fixture["goals"][to_track_friendly]
+    new_goal_friendly = new_fixture["goals"][to_track_friendly]
     friendly_goal_difference = new_goal_friendly - old_goal_friendly
 
-    old_goal_rival = old_fixture_response[old_fixture_index]["goals"][to_track_rival]
-    new_goal_rival = new_fixture_response[new_fixture_index]["goals"][to_track_rival]
+    old_goal_rival = old_fixture["goals"][to_track_rival]
+    new_goal_rival = new_fixture["goals"][to_track_rival]
     rival_goal_difference = new_goal_rival - old_goal_rival
 
     return (friendly_goal_difference, rival_goal_difference)
