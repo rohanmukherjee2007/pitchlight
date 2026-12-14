@@ -1,3 +1,7 @@
+# Custom exceptions so callers can catch these specific situations separately from
+# genuine bugs (e.g. a KeyError from an unexpected API response)
+
+
 class StatisticError(Exception):
     """Statistic not generated error"""
 

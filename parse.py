@@ -4,6 +4,8 @@ import error
 def possession_index(statistics: list[dict]) -> int:
     """Returns the index for the possession statistic within the statistics array"""
 
+    # Searching by name since the position of possession in the list isn't fixed.
+    # A value of None means the API has the statistic but hasn't calculated it yet
     for index, stat in enumerate(statistics):
         if stat["type"] == "Ball Possession" and stat["value"] is not None:
             return index
@@ -40,7 +42,8 @@ def goal_difference(
         to_track_rival = "home"
 
     # Finding the goal difference for the friendly team and the rival team and returning it
-    # in the form of a tuple
+    # in the form of a tuple. A difference above 1 means multiple goals between the two
+    # responses, and a negative difference means a goal was disallowed (e.g. by VAR)
     old_goal_friendly = old_fixture["goals"][to_track_friendly]
     new_goal_friendly = new_fixture["goals"][to_track_friendly]
     friendly_goal_difference = new_goal_friendly - old_goal_friendly
