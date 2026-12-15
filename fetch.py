@@ -25,7 +25,7 @@ def fetch_statistics(fixture_id: int) -> list[dict]:
     """Returns statistics for a specific fixture"""
 
     # Returns one entry per team, each holding that team's list of statistics.
-    # Note: these entries contain no goals, those are only in the fixtures endpoint
+    # Note: these entries contain no goals, use fetch_fixtures() for those
     params = {"fixture": fixture_id}
     return requests.get(
         "https://v3.football.api-sports.io/fixtures/statistics",

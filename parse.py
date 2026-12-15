@@ -27,13 +27,13 @@ def goal_difference(
     team_name: str,
     fixture_id: int,
 ) -> tuple[int, int]:
-    """Returns a pair of integer to indicate difference between previous and new response"""
+    """Returns the change in (friendly, rival) goals between the old and new response"""
 
     # Finding the fixture in both responses (raises FixtureError if it isn't there)
     old_fixture = find_fixture(old_fixture_response, fixture_id)
     new_fixture = find_fixture(new_fixture_response, fixture_id)
 
-    # Figuring out which team is "away" and which team is "home"
+    # Figuring out if the chosen (friendly) team is "home" or "away"
     if old_fixture["teams"]["home"]["name"] == team_name:
         to_track_friendly = "home"
         to_track_rival = "away"
@@ -53,3 +53,20 @@ def goal_difference(
     rival_goal_difference = new_goal_rival - old_goal_rival
 
     return (friendly_goal_difference, rival_goal_difference)
+
+
+def check_status(response: list[dict], fixture_id: int) -> str:
+    """Returns FT/AET/PEN if the match has finished, or PLAY for any other status.
+
+    Raises MatchTerminationError if the match was called off, abandoned or awarded.
+    """
+
+    fixture = find_fixture(response, fixture_id)
+
+    status = fixture["fixture"]["status"]["short"]
+    if status in ("FT", "AET", "PEN"):
+        return status
+    elif status in ("PST", "CANC", "ABD", "AWD", "WO"):
+        raise error.MatchTerminationError(status)
+    else:
+        return "PLAY"
