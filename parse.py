@@ -5,7 +5,7 @@ def possession_index(statistics: list[dict]) -> int:
     """Returns the index for the possession statistic within the statistics list"""
 
     # Searching by name since the position of possession in the list isn't fixed.
-    # A value of None means the API has the statistic but hasn't calculated it yet
+    # The API leaves possession out of the list entirely until it has been generated
     for index, stat in enumerate(statistics):
         if stat["type"] == "Ball Possession":
             return index
