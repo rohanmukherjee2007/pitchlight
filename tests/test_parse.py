@@ -98,3 +98,180 @@ def test_check_status_terminated():
         error.MatchTerminationError, match="Match not played, absence of a team."
     ):
         parse.check_status(response_fixture_list, 1621434)
+
+
+def test_goal_difference_friendly_score():
+    old_response_home = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 0, "away": 0},
+        }
+    ]
+    new_response_home = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 1, "away": 0},
+        }
+    ]
+    old_response_away = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "RIVAL"}, "away": {"name": "FRIENDLY"}},
+            "goals": {"home": 0, "away": 0},
+        }
+    ]
+    new_response_away = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "RIVAL"}, "away": {"name": "FRIENDLY"}},
+            "goals": {"home": 0, "away": 2},
+        }
+    ]
+
+    assert parse.goal_difference(
+        old_response_home, new_response_home, "FRIENDLY", 1621418
+    ) == (1, 0)
+    assert parse.goal_difference(
+        old_response_away, new_response_away, "FRIENDLY", 1621418
+    ) == (2, 0)
+
+
+def test_goal_difference_rival_score():
+    old_response_home = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 0, "away": 0},
+        }
+    ]
+    new_response_home = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 0, "away": 1},
+        }
+    ]
+    assert parse.goal_difference(
+        old_response_home, new_response_home, "FRIENDLY", 1621418
+    ) == (0, 1)
+
+
+def test_goal_difference_both_score():
+    old_response_home = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 0, "away": 0},
+        }
+    ]
+    new_response_home = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 2, "away": 1},
+        }
+    ]
+    old_response_away = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "RIVAL"}, "away": {"name": "FRIENDLY"}},
+            "goals": {"home": 2, "away": 2},
+        }
+    ]
+    new_response_away = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "RIVAL"}, "away": {"name": "FRIENDLY"}},
+            "goals": {"home": 4, "away": 3},
+        }
+    ]
+
+    assert parse.goal_difference(
+        old_response_home, new_response_home, "FRIENDLY", 1621418
+    ) == (2, 1)
+    assert parse.goal_difference(
+        old_response_away, new_response_away, "FRIENDLY", 1621418
+    ) == (1, 2)
+
+
+def test_goal_difference_no_goal():
+    old_response = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 0, "away": 0},
+        }
+    ]
+    new_response = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 0, "away": 0},
+        }
+    ]
+    assert parse.goal_difference(old_response, new_response, "FRIENDLY", 1621418) == (
+        0,
+        0,
+    )
+
+
+def test_check_status_goal_disallowed():
+    old_response_friendly = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 1, "away": 0},
+        }
+    ]
+    new_response_friendly = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 0, "away": 0},
+        }
+    ]
+    old_response_rival = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 2, "away": 3},
+        }
+    ]
+    new_response_rival = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 2, "away": 2},
+        }
+    ]
+
+    assert parse.goal_difference(
+        old_response_friendly, new_response_friendly, "FRIENDLY", 1621418
+    ) == (-1, 0)
+    assert parse.goal_difference(
+        old_response_rival, new_response_rival, "FRIENDLY", 1621418
+    ) == (0, -1)
+
+
+def test_check_status_both_disallowed():
+    old_response = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 2, "away": 1},
+        }
+    ]
+    new_response = [
+        {
+            "fixture": {"id": 1621418},
+            "teams": {"home": {"name": "FRIENDLY"}, "away": {"name": "RIVAL"}},
+            "goals": {"home": 1, "away": 0},
+        }
+    ]
+
+    assert parse.goal_difference(old_response, new_response, "FRIENDLY", 1621418) == (
+        -1,
+        -1,
+    )
