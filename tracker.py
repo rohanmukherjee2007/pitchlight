@@ -6,7 +6,7 @@ import fetch
 import parse
 
 # Fetching the name of the required team and the ID for the match (fixture)
-with open("data/fixture.json", "r") as file:
+with open("data/fixture.json", "r", encoding="utf-8") as file:
     data = json.load(file)
     FIXTURE_ID = data["fixture_id"]
     TEAM = data["team_name"]
