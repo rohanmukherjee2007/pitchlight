@@ -217,7 +217,7 @@ def test_goal_difference_no_goal():
     )
 
 
-def test_check_status_goal_disallowed():
+def test_goal_difference_goal_disallowed():
     old_response_friendly = [
         {
             "fixture": {"id": 1621418},
@@ -255,7 +255,7 @@ def test_check_status_goal_disallowed():
     ) == (0, -1)
 
 
-def test_check_status_both_disallowed():
+def test_goal_difference_both_disallowed():
     old_response = [
         {
             "fixture": {"id": 1621418},
