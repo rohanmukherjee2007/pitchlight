@@ -30,6 +30,7 @@ def test_possession_index_found():
         {"type": "Yellow Cards", "value": 0},
     ]
 
+    # Possession is found by name rather than position, so try it at both ends
     assert parse.possession_index(possession_last) == 2
     assert parse.possession_index(possession_first) == 0
 
@@ -53,6 +54,7 @@ def test_find_fixture_found():
         {"fixture": {"id": 1621421}},
     ]
 
+    # Checking the first and last fixtures, so the whole list must be searched
     found_id_first = 1621418
     required_first = {"fixture": {"id": 1621418}}
 
@@ -84,6 +86,7 @@ def test_check_status_ended_or_ongoing():
         {"fixture": {"id": 1621434, "status": {"short": "ET"}}},
     ]
 
+    # ET (extra time) is still being played, even though the 90 minutes are up
     assert parse.check_status(response_fixture_list, 1621418) == "FT"
     assert parse.check_status(response_fixture_list, 1621420) == "AET"
     assert parse.check_status(response_fixture_list, 1621421) == "PEN"
@@ -100,6 +103,9 @@ def test_check_status_terminated():
         {"fixture": {"id": 1621434, "status": {"short": "WO"}}},
     ]
 
+    # The error turns each status code into a readable reason, so the messages are
+    # checked rather than the codes. match= treats "." as any character, so
+    # "Match not played." would also match the WO message
     with pytest.raises(error.MatchTerminationError, match="Match has been postponed."):
         parse.check_status(response_fixture_list, 1621418)
     with pytest.raises(error.MatchTerminationError, match="Match has been cancelled."):
@@ -115,6 +121,8 @@ def test_check_status_terminated():
 
 
 def test_goal_difference_friendly_score():
+    # Goals are given home first, but goal_difference returns (friendly, rival),
+    # so the away case checks the two aren't swapped
     old_home = make_response(0, 0)
     new_home = make_response(1, 0)
     old_away = make_response(0, 0, home="RIVAL", away="FRIENDLY")
@@ -149,6 +157,7 @@ def test_goal_difference_no_goal():
 
 
 def test_goal_difference_goal_disallowed():
+    # A goal being taken away (e.g. by VAR) gives a negative difference
     old_friendly = make_response(1, 0)
     new_friendly = make_response(0, 0)
     old_rival = make_response(2, 3)

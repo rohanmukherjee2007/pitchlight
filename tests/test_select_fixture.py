@@ -4,6 +4,8 @@ import select_fixture
 
 
 def test_select_fixture_present(tmp_path, monkeypatch):
+    # Running inside an empty temporary folder, so the real data/fixture.json
+    # is never overwritten
     (tmp_path / "data").mkdir()
     monkeypatch.chdir(tmp_path)
 
@@ -37,12 +39,16 @@ def test_select_fixture_present(tmp_path, monkeypatch):
         assert data["fixture_id"] == 1570497
         assert data["team_name"] == "Real Madrid"
 
+    # Barcelona is in the second match, so this fails if only the first match is
+    # checked. It also checks the previous team's file gets overwritten
     select_fixture.select_fixture(response, "Barcelona")
     with open("data/fixture.json", "r", encoding="utf-8") as file:
         data = json.load(file)
         assert data["fixture_id"] == 1670495
         assert data["team_name"] == "Barcelona"
 
+    # ş can't be saved with Windows' default encoding, so this fails if the
+    # encoding="utf-8" fix in select_fixture is ever removed
     select_fixture.select_fixture(response, "Beşiktaş")
     with open("data/fixture.json", "r", encoding="utf-8") as file:
         data = json.load(file)
@@ -51,6 +57,8 @@ def test_select_fixture_present(tmp_path, monkeypatch):
 
 
 def test_select_fixture_absent(tmp_path, monkeypatch):
+    """Saves None for both values when the team isn't in any live match"""
+
     (tmp_path / "data").mkdir()
     monkeypatch.chdir(tmp_path)
 
