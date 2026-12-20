@@ -28,7 +28,7 @@ def select_fixture(response: list[dict], team_name: str) -> None:
 
 # Placeholder until the team name comes from the frontend. It must match the API's
 # spelling exactly, since it is compared directly against the home and away names
-TEMP_TEAM_NAME = "Inter"
+TEMP_TEAM_NAME = "Real Madrid"
 
 # Searching every live match for one involving the chosen team, and saving its ID and
 # the team name to data/fixture.json for tracker.py to read.
