@@ -33,7 +33,8 @@ def test_select_fixture_present(tmp_path, monkeypatch):
         },
     ]
 
-    select_fixture.select_fixture(response, "Real Madrid")
+    value_received = select_fixture.select_fixture(response, "Real Madrid")
+    assert value_received == 1570497
     with open("data/fixture.json", "r", encoding="utf-8") as file:
         data = json.load(file)
         assert data["fixture_id"] == 1570497
@@ -41,7 +42,8 @@ def test_select_fixture_present(tmp_path, monkeypatch):
 
     # Barcelona is in the second match, so this fails if only the first match is
     # checked. It also checks the previous team's file gets overwritten
-    select_fixture.select_fixture(response, "Barcelona")
+    value_received = select_fixture.select_fixture(response, "Barcelona")
+    assert value_received == 1670495
     with open("data/fixture.json", "r", encoding="utf-8") as file:
         data = json.load(file)
         assert data["fixture_id"] == 1670495
@@ -49,7 +51,8 @@ def test_select_fixture_present(tmp_path, monkeypatch):
 
     # ş can't be saved with Windows' default encoding, so this fails if the
     # encoding="utf-8" fix in select_fixture is ever removed
-    select_fixture.select_fixture(response, "Beşiktaş")
+    value_received = select_fixture.select_fixture(response, "Beşiktaş")
+    assert value_received == 1470498
     with open("data/fixture.json", "r", encoding="utf-8") as file:
         data = json.load(file)
         assert data["fixture_id"] == 1470498
@@ -72,7 +75,8 @@ def test_select_fixture_absent(tmp_path, monkeypatch):
         },
     ]
 
-    select_fixture.select_fixture(response, "Barcelona")
+    value_received = select_fixture.select_fixture(response, "Barcelona")
+    assert value_received is None
     with open("data/fixture.json", "r", encoding="utf-8") as file:
         data = json.load(file)
         assert data["fixture_id"] is None

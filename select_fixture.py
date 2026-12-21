@@ -3,10 +3,12 @@ import json
 import fetch
 
 
-def select_fixture(response: list[dict], team_name: str) -> None:
+def select_fixture(response: list[dict], team_name: str) -> int | None:
     """Saves the team's live fixture ID and name to data/fixture.json.
 
-    If the team isn't playing, both are saved as None and a message is printed.
+    If the team isn't playing, both are saved as None.
+
+    In both cases the fixture ID is returned, or None if the team isn't playing.
     """
 
     for fixture in response:
@@ -14,16 +16,18 @@ def select_fixture(response: list[dict], team_name: str) -> None:
             fixture["teams"]["home"]["name"],
             fixture["teams"]["away"]["name"],
         ):
-            data = {"fixture_id": fixture["fixture"]["id"], "team_name": team_name}
+            fixture_id = fixture["fixture"]["id"]
+            data = {"fixture_id": fixture_id, "team_name": team_name}
             with open("data/fixture.json", "w", encoding="utf-8") as file:
                 json.dump(data, file, ensure_ascii=False, indent=4)
-            return
+            return fixture_id
 
     with open("data/fixture.json", "w", encoding="utf-8") as file:
         json.dump(
             {"fixture_id": None, "team_name": None}, file, ensure_ascii=False, indent=4
         )
     print(f"{team_name} is not currently playing a match")
+    return None
 
 
 # Placeholder until the team name comes from the frontend. It must match the API's
