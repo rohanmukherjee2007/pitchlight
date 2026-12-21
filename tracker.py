@@ -1,4 +1,3 @@
-import json
 import time
 
 import error
@@ -17,12 +16,9 @@ def track(fixture_id: int, team_name: str, initial_response: list[dict]) -> None
     or disappears from the live fixtures.
     """
 
-    FIXTURE_ID = fixture_id
-    TEAM = team_name
-
     # Fetching the statistics once before the loop to get the team's index in the list
     # --- Calling the API for the data ---
-    response = fetch.fetch_statistics(FIXTURE_ID)
+    response = fetch.fetch_statistics(fixture_id)
 
     # The statistics endpoint can be empty, usually because the match has only just
     # started, so keep trying every 120 seconds until the API returns data
@@ -30,11 +26,11 @@ def track(fixture_id: int, team_name: str, initial_response: list[dict]) -> None
         print("Statistic endpoint is currently empty. Waiting for 120 seconds")
         time.sleep(120)
         print("Calling the endpoint again")
-        response = fetch.fetch_statistics(FIXTURE_ID)
+        response = fetch.fetch_statistics(fixture_id)
 
     # The statistics response has one entry per team, so the chosen team is at index
     # 0 or 1. Worked out once here since the order stays the same for the whole match
-    team_index = 0 if response[0]["team"]["name"] == TEAM else 1
+    team_index = 0 if response[0]["team"]["name"] == team_name else 1
 
     # The response the match was found in becomes the first one to compare goals
     # against, so no extra fixtures call is needed before the loop
@@ -46,7 +42,7 @@ def track(fixture_id: int, team_name: str, initial_response: list[dict]) -> None
     # Checking possession and goals every 60 seconds until the match ends
     while match_status == "PLAY":
         # --- Calling the API for the data ---
-        response = fetch.fetch_statistics(FIXTURE_ID)
+        response = fetch.fetch_statistics(fixture_id)
 
         # Fetching the index for the possession in the statistics list
         try:
@@ -74,7 +70,7 @@ def track(fixture_id: int, team_name: str, initial_response: list[dict]) -> None
         # ignored
         try:
             friendly_difference, rival_difference = parse.goal_difference(
-                old_fixture_response, new_fixture_response, TEAM, FIXTURE_ID
+                old_fixture_response, new_fixture_response, team_name, fixture_id
             )
         except error.FixtureError:
             print("Match is no longer live")
@@ -89,7 +85,7 @@ def track(fixture_id: int, team_name: str, initial_response: list[dict]) -> None
 
         # Checking the match status to determine whether to stop looping
         try:
-            match_status = parse.check_status(new_fixture_response, FIXTURE_ID)
+            match_status = parse.check_status(new_fixture_response, fixture_id)
         except error.MatchTerminationError as e:
             print(e)
             break
