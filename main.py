@@ -1,0 +1,24 @@
+import time
+
+import fetch
+import select_fixture
+import tracker
+
+response = fetch.fetch_fixtures()
+
+TEMP_TEAM_NAME = "Barcelona"
+fixture_id = select_fixture.select_fixture(response, TEMP_TEAM_NAME)
+
+minutes_passed = 0
+while fixture_id is None:
+    if minutes_passed >= 10:
+        print("No fixture was generated after 10 minutes. Stopping.")
+        break
+    print(f"{TEMP_TEAM_NAME}'s fixture is not yet generated. Waiting for 2 minutes.")
+    time.sleep(120)
+    response = fetch.fetch_fixtures()
+    fixture_id = select_fixture.select_fixture(response, TEMP_TEAM_NAME)
+    minutes_passed += 2
+
+if fixture_id is not None:
+    tracker.track(fixture_id, TEMP_TEAM_NAME, response)
