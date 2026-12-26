@@ -14,6 +14,9 @@ def track(fixture_id: int, team_name: str, initial_response: list[dict]) -> None
 
     Stops once the match finishes (FT, AET or PEN), is called off or abandoned,
     or disappears from the live fixtures.
+
+    Raises NoDataError if no statistics arrive within 20 minutes, or if possession is
+    still missing 10 minutes after that.
     """
 
     # Fetching the statistics once before the loop to get the team's index in the list
@@ -21,10 +24,17 @@ def track(fixture_id: int, team_name: str, initial_response: list[dict]) -> None
     response = fetch.fetch_statistics(fixture_id)
 
     # The statistics endpoint can be empty, usually because the match has only just
-    # started, so keep trying every 120 seconds until the API returns data
+    # started, so keep trying every 120 seconds until the API returns data.
+    # Tries for 20 minutes before stopping.
+    minutes_passed = 0
     while len(response) == 0:
+        if minutes_passed >= 20:
+            raise error.NoDataError(
+                "No statistic data has been received for 20 minutes. Stopping."
+            )
         print("Statistic endpoint is currently empty. Waiting for 120 seconds")
         time.sleep(120)
+        minutes_passed += 2
         print("Calling the endpoint again")
         response = fetch.fetch_statistics(fixture_id)
 
@@ -39,6 +49,10 @@ def track(fixture_id: int, team_name: str, initial_response: list[dict]) -> None
     # Setting the match status to PLAY at the beginning
     match_status = "PLAY"
 
+    # Counting the minutes without possession, since some matches may never get it.
+    # Never reset, because possession doesn't disappear once it has been generated
+    minutes_without_possession = 0
+
     # Checking possession and goals every 60 seconds until the match ends
     while match_status == "PLAY":
         # --- Calling the API for the data ---
@@ -51,8 +65,13 @@ def track(fixture_id: int, team_name: str, initial_response: list[dict]) -> None
         except error.StatisticError as e:
             # If possession hasn't been generated yet then skip this iteration
             # (including the goal check) and try again in 60 seconds
+            if minutes_without_possession >= 10:
+                raise error.NoDataError(
+                    "No possession data has been received for 10 minutes. Stopping."
+                )
             print(e)
             time.sleep(60)
+            minutes_without_possession += 1
             continue
 
         new_fixture_response = fetch.fetch_fixtures()

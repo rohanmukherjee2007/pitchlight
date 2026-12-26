@@ -1,5 +1,6 @@
 import time
 
+import error
 import fetch
 import select_fixture
 import tracker
@@ -21,4 +22,7 @@ while fixture_id is None:
     minutes_passed += 2
 
 if fixture_id is not None:
-    tracker.track(fixture_id, TEMP_TEAM_NAME, response)
+    try:
+        tracker.track(fixture_id, TEMP_TEAM_NAME, response)
+    except error.NoDataError as e:
+        print(e)

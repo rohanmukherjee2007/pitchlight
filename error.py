@@ -38,3 +38,11 @@ class MatchTerminationError(Exception):
                 reason = "Match not played, absence of a team."
 
         super().__init__(reason)
+
+
+class NoDataError(Exception):
+    """Raised when the API has returned no data of some kind for too long"""
+
+    def __init__(self, message: str) -> None:
+        self.message = message
+        super().__init__(self.message)
