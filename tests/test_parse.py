@@ -47,6 +47,44 @@ def test_possession_index_not_found():
         parse.possession_index(statistics)
 
 
+def test_find_fixture_id_found():
+    response_fixture_list = [
+        {
+            "fixture": {"id": 1570497},
+            "teams": {
+                "home": {"name": "Deportivo La Coruna"},
+                "away": {"name": "Real Madrid"},
+            },
+        },
+        {
+            "fixture": {"id": 1670495},
+            "teams": {
+                "home": {"name": "Barcelona"},
+                "away": {"name": "Racing Santander"},
+            },
+        },
+    ]
+
+    # Real Madrid is away and Barcelona is home. Barcelona is also in the second
+    # match, so this fails if only the first match is checked
+    assert parse.find_fixture_id(response_fixture_list, "Real Madrid") == 1570497
+    assert parse.find_fixture_id(response_fixture_list, "Barcelona") == 1670495
+
+
+def test_find_fixture_id_not_found():
+    response_fixture_list = [
+        {
+            "fixture": {"id": 1570497},
+            "teams": {
+                "home": {"name": "Deportivo La Coruna"},
+                "away": {"name": "Real Madrid"},
+            },
+        },
+    ]
+
+    assert parse.find_fixture_id(response_fixture_list, "Barcelona") is None
+
+
 def test_find_fixture_found():
     response_fixture_list = [
         {"fixture": {"id": 1621418}},

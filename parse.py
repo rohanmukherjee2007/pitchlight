@@ -12,6 +12,19 @@ def possession_index(statistics: list[dict]) -> int:
     raise error.StatisticError("Possession has not yet been generated")
 
 
+def find_fixture_id(response: list[dict], team_name: str) -> int | None:
+    """Returns the ID of the team's live fixture, or None if it isn't playing"""
+
+    # The team could be playing at home or away, so both names are checked
+    for fixture in response:
+        if team_name in (
+            fixture["teams"]["home"]["name"],
+            fixture["teams"]["away"]["name"],
+        ):
+            return fixture["fixture"]["id"]
+    return None
+
+
 def find_fixture(response: list[dict], fixture_id: int) -> dict:
     """Returns the fixture matching fixture_id from a fixture response"""
 
